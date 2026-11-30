@@ -31,3 +31,31 @@ def test_protected_routes_need_a_valid_token(client):
 
 def test_health(client):
     assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_login_upgrades_existing_password(client):
+    import hashlib
+
+    from sqlalchemy import select
+
+    from app.database import get_db
+    from app.main import app
+    from app.models import User
+
+    email = "legacy@example.com"
+    salt = bytes(range(16))
+    digest = hashlib.pbkdf2_hmac("sha256", b"legacy-pass", salt, 210_000).hex()
+    legacy = f"pbkdf2_sha256$210000${salt.hex()}${digest}"
+    dependency = app.dependency_overrides[get_db]
+    sessions = dependency()
+    db = next(sessions)
+    db.add(User(email=email, password_hash=legacy))
+    db.commit()
+    sessions.close()
+
+    assert client.post("/auth/login", json={"email": email, "password": "wrong"}).status_code == 401
+    assert client.post("/auth/login", json={"email": email, "password": "legacy-pass"}).status_code == 200
+    sessions = dependency()
+    db = next(sessions)
+    assert db.scalar(select(User.password_hash).where(User.email == email)).startswith("$argon2id$")
+    sessions.close()

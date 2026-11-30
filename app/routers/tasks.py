@@ -7,6 +7,8 @@ from app.deps import CurrentUser, DbSession, get_task_for_participant
 from app.models import Task, User
 from app.schemas import Status, TaskCreate, TaskOut, TaskPage, TaskUpdate
 
+from app.task_summary import TaskSummary, task_summary
+
 router = APIRouter(prefix="/tasks", tags=["tasks"])
 
 
@@ -51,6 +53,11 @@ def list_tasks(
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     items = db.scalars(stmt.order_by(Task.id.desc()).limit(limit).offset(offset)).all()
     return TaskPage(items=items, total=total, limit=limit, offset=offset)
+
+
+@router.get("/summary", response_model=TaskSummary)
+def summary(db: DbSession, user: CurrentUser):
+    return task_summary(db, user.id)
 
 
 @router.get("/{task_id}", response_model=TaskOut)

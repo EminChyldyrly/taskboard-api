@@ -10,6 +10,8 @@ class Settings:
     secret_key: str = field(default_factory=lambda: os.getenv("SECRET_KEY") or token_urlsafe(48))
     environment: str = field(default_factory=lambda: os.getenv("APP_ENV", "development"))
     access_token_expire_minutes: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
+    redis_url: str | None = field(default_factory=lambda: os.getenv("REDIS_URL") or None)
+    auth_requests_per_minute: int = field(default_factory=lambda: int(os.getenv("AUTH_REQUESTS_PER_MINUTE", "20")))
 
 
     def __post_init__(self) -> None:
@@ -22,6 +24,8 @@ class Settings:
             "change-me-to-a-long-random-string-before-production",
         }:
             raise ValueError("SECRET_KEY must contain at least 32 bytes and cannot use a sample value")
+        if self.auth_requests_per_minute < 1:
+            raise ValueError("AUTH_REQUESTS_PER_MINUTE must be positive")
         if self.access_token_expire_minutes < 1:
             raise ValueError("ACCESS_TOKEN_EXPIRE_MINUTES must be positive")
 

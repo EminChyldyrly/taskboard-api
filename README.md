@@ -111,3 +111,5 @@ MIT
 Логи запросов в JSON содержат шаблон маршрута, HTTP-метод, статус и длительность. Команда `docker compose --profile monitoring up --build` запускает Prometheus на http://localhost:9090 и Grafana на http://localhost:3000. При публичном развёртывании оставь Redis и `/metrics` в закрытой сети. Конфигурация мониторинга рассчитана на один процесс API.
 
 `python scripts/load_smoke.py` проверяет локальный `/ready` на 100 запросах с параллелизмом до восьми и печатает p95. [Схема архитектуры](README.en.md#authentication-and-operations).
+
+После успешных проверок в `main` GitHub Actions сохраняет архив Docker-образа для этого коммита и контрольную сумму SHA-256. Артефакт доступен в запуске CI семь дней. Проверь его командой `sha256sum -c taskboard-api.tar.gz.sha256` и загрузи через `docker load -i taskboard-api.tar.gz`.

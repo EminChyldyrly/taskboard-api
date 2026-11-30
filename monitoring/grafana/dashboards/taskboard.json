@@ -1,0 +1,22 @@
+{
+  "title": "Taskboard API",
+  "uid": "taskboard-api",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Requests per second by HTTP status",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [{"refId": "A", "expr": "sum by (status) (rate(taskboard_requests_total[5m]))"}]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "P95 request latency in seconds",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [{"refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(taskboard_request_duration_seconds_bucket[5m])))"}]
+    }
+  ]
+}

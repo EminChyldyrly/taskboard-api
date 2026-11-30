@@ -18,3 +18,16 @@ def test_token_roundtrip():
     assert decode_access_token(token) == 42
     assert decode_access_token(token + "x") is None
     assert decode_access_token("not-a-token") is None
+
+
+def test_token_rejects_wrong_audience_and_invalid_subject():
+    import jwt
+
+    from app.config import settings
+
+    token = create_access_token(42)
+    claims = jwt.decode(token, options={"verify_signature": False})
+    wrong_audience = jwt.encode({**claims, "aud": "other"}, settings.secret_key, algorithm="HS256")
+    oversized_subject = jwt.encode({**claims, "sub": str(2**64)}, settings.secret_key, algorithm="HS256")
+    assert decode_access_token(wrong_audience) is None
+    assert decode_access_token(oversized_subject) is None

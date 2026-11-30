@@ -64,12 +64,25 @@ jobs:
 
   compose:
     runs-on: ubuntu-latest
+    env:
+      COMPOSE_PROFILES: monitoring
     steps:
       - uses: actions/checkout@v4
       - run: docker compose up --build --detach
       - run: curl --fail --retry 25 --retry-all-errors --retry-delay 2 http://localhost:8000/ready
       - run: python scripts/load_smoke.py
       - run: python scripts/report_smoke.py
+      - run: curl --fail --retry 15 --retry-all-errors --retry-delay 2 http://localhost:3000/api/health
+      - name: Verify Prometheus scrape
+        run: |
+          for attempt in $(seq 1 15); do
+            if curl --fail --silent --get --data-urlencode 'query=up{job="taskboard"}' http://localhost:9090/api/v1/query |
+              jq -e 'any(.data.result[]; .value[1] == "1")'; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
       - run: docker compose exec -T api sh -c 'test "$(id -u)" -ne 0'
       - if: failure()
         run: docker compose logs

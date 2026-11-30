@@ -65,3 +65,5 @@ flowchart TD
     Prometheus -->|Scrapes metrics| API
     Grafana --> Prometheus
 ```
+
+When the checks pass on `main`, GitHub Actions uploads a Docker image archive for that commit with a SHA-256 checksum. The archive is available in the workflow run for seven days. Verify it with `sha256sum -c taskboard-api.tar.gz.sha256` and load it with `docker load -i taskboard-api.tar.gz`.

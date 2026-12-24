@@ -62,6 +62,71 @@ python scripts/production_smoke.py --environment sqlite-local --requests 200 --w
 pytest -q --cov=app --cov-report=term
 ```
 
+### Verified full Compose loopback — GitHub Actions, 24 Dec 2026
+
+[Main CI run #23](https://github.com/EminChyldyrly/taskboard-api/actions/runs/51517148708), tested commit [c12a9e4](https://github.com/EminChyldyrly/taskboard-api/commit/c12a9e4c6f0e43aea761efcb6bfdf353d055e1a4), GitHub Actions Linux runner, Python 3.14.4. The PostgreSQL/Redis/Celery/monitoring Compose stack passed its smoke checks. This is a separate synthetic loopback measurement, not a deployed service, a production load test or an SLA.
+
+| Metric | Measurement |
+|---|---:|
+| Authenticated concurrent reads | 200/200 HTTP 200 |
+| Concurrency | 8 |
+| p50 / p95 / p99 | 20.79 / 29.39 / 38.96 ms |
+| Read throughput | 367.05 req/s |
+| Serial write operations | 26 |
+| Serial write p95 | 6.68 ms |
+| Prometheus counter delta | 200 (exact match) |
+
+Original [benchmark archive](https://github.com/EminChyldyrly/taskboard-api/actions/runs/51517148708/artifacts/17739292924) (663 bytes, expires 23 Jan 2027); verified SHA-256 `403832973e0b36a295086cf03e01f467840d1def55deedb7ee9252f2ee65817e`. The unmodified JSON payload is preserved here for review after expiry:
+
+```json
+{
+  "timestamp_utc": "2026-12-24T05:23:49.032318+00:00",
+  "environment": "postgres-redis-compose",
+  "python": "3.14.4",
+  "workers": 8,
+  "read_requests": {
+    "count": 200,
+    "p50_ms": 20.79,
+    "p95_ms": 29.39,
+    "p99_ms": 38.96,
+    "max_ms": 46.29
+  },
+  "read_elapsed_seconds": 0.545,
+  "read_requests_per_second": 367.05,
+  "read_statuses": {
+    "200": 200
+  },
+  "serial_write_requests": {
+    "count": 26,
+    "p50_ms": 4.03,
+    "p95_ms": 6.68,
+    "p99_ms": 6.75,
+    "max_ms": 6.75
+  },
+  "setup_and_cleanup_statuses": {
+    "GET 200": 2,
+    "POST 201": 16,
+    "POST 200": 3,
+    "GET 404": 2,
+    "PATCH 403": 1,
+    "PATCH 200": 1,
+    "DELETE 204": 12
+  },
+  "metrics_counter_delta": 200,
+  "checks": [
+    "readiness",
+    "JWT login",
+    "author/assignee and outsider access",
+    "comments",
+    "list pagination",
+    "task summary",
+    "cleanup",
+    "Prometheus request counter"
+  ],
+  "note": "Loopback synthetic benchmark, not a production capacity estimate. Disposable accounts remain in the database."
+}
+```
+
 ## Observe failures and bottlenecks
 
 The Grafana dashboard tracks request rate and p95. Inspect `taskboard_requests_total` by route/status and `taskboard_request_duration_seconds_bucket` for latency distributions. Compare wall-clock script latency with server-side metrics rather than assuming they are equivalent.

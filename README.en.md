@@ -8,7 +8,7 @@ A task-tracker REST API built with **FastAPI + PostgreSQL**: JWT authentication,
 docker compose up --build
 ```
 
-The API is served at http://localhost:8000 and the interactive docs at http://localhost:8000/docs. Migrations are applied automatically on container start.
+The API is served at http://localhost:8000, the interactive OpenAPI docs at http://localhost:8000/docs, and a live same-origin task sandbox at http://localhost:8000/demo. Migrations are applied automatically on container start. The sandbox creates a synthetic account on the actual API and never stores its JWT in local storage.
 
 ## Endpoints
 
@@ -67,3 +67,8 @@ flowchart TD
 ```
 
 When the checks pass on `main`, GitHub Actions uploads a Docker image archive for that commit with a SHA-256 checksum. The archive is available in the workflow run for seven days. Verify it with `sha256sum -c taskboard-api.tar.gz.sha256` and load it with `docker load -i taskboard-api.tar.gz`.
+
+
+## Reproducible production-style case
+
+See [operational runbook and measured benchmark](docs/production-case.md) for a disposable full-stack launch, live browser demo, authenticated workload, monitoring and public-hosting limitations. The checked-in sample is a local SQLite result, not a PostgreSQL or production capacity claim. The Compose CI job generates its own PostgreSQL/Redis benchmark JSON on each run.

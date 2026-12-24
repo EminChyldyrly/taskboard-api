@@ -72,6 +72,13 @@ jobs:
       - run: curl --fail --retry 25 --retry-all-errors --retry-delay 2 http://localhost:8000/ready
       - run: python scripts/load_smoke.py
       - run: python scripts/report_smoke.py
+      - run: python scripts/production_smoke.py --environment postgres-redis-compose --requests 200 --workers 8 --output benchmark.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taskboard-compose-benchmark
+          path: benchmark.json
+          retention-days: 30
+          if-no-files-found: error
       - run: curl --fail --retry 15 --retry-all-errors --retry-delay 2 http://localhost:3000/api/health
       - name: Verify Prometheus scrape
         run: |

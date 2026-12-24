@@ -1,0 +1,46 @@
+{
+  "timestamp_utc": "2026-12-24T05:17:59.192668+00:00",
+  "environment": "sqlite-local",
+  "python": "3.12.16",
+  "workers": 8,
+  "read_requests": {
+    "count": 200,
+    "p50_ms": 13.67,
+    "p95_ms": 26.21,
+    "p99_ms": 57.46,
+    "max_ms": 60.02
+  },
+  "read_elapsed_seconds": 0.394,
+  "read_requests_per_second": 507.95,
+  "read_statuses": {
+    "200": 200
+  },
+  "serial_write_requests": {
+    "count": 26,
+    "p50_ms": 3.06,
+    "p95_ms": 4.86,
+    "p99_ms": 8.08,
+    "max_ms": 8.08
+  },
+  "setup_and_cleanup_statuses": {
+    "GET 200": 2,
+    "POST 201": 16,
+    "POST 200": 3,
+    "GET 404": 2,
+    "PATCH 403": 1,
+    "PATCH 200": 1,
+    "DELETE 204": 12
+  },
+  "metrics_counter_delta": 200,
+  "checks": [
+    "readiness",
+    "JWT login",
+    "author/assignee and outsider access",
+    "comments",
+    "list pagination",
+    "task summary",
+    "cleanup",
+    "Prometheus request counter"
+  ],
+  "note": "Loopback synthetic benchmark, not a production capacity estimate. Disposable accounts remain in the database."
+}

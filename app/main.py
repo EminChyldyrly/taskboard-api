@@ -1,4 +1,7 @@
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.responses import FileResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -33,3 +36,10 @@ def ready(db: DbSession):
 @app.get("/metrics", include_in_schema=False)
 def metrics():
     return Response(generate_latest(), headers={"Content-Type": CONTENT_TYPE_LATEST})
+
+@app.get("/demo", include_in_schema=False)
+def demo():
+    """A same-origin browser client; no mocks, embedded secrets or shared identity."""
+    return FileResponse(Path(__file__).parent / "static" / "demo.html", media_type="text/html",
+                        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+                                 "Referrer-Policy": "no-referrer"})

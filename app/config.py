@@ -19,6 +19,8 @@ class Settings:
             raise ValueError("APP_ENV must be development or production")
         if self.environment == "production" and not os.getenv("SECRET_KEY"):
             raise ValueError("SECRET_KEY must be set in production")
+        if self.environment == "production" and not (self.redis_url or "").strip():
+            raise ValueError("REDIS_URL must be set in production (authentication rate limits require Redis)")
         if len(self.secret_key.encode()) < 32 or self.secret_key in {
             "dev-secret-change-me-please-use-a-long-random-string",
             "change-me-to-a-long-random-string-before-production",

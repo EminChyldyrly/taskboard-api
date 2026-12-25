@@ -40,7 +40,7 @@ Tests run against in-memory SQLite with a fresh database per test, so PostgreSQL
 
 MIT
 
-Set `APP_ENV=production` and a shared random `SECRET_KEY` of at least 32 bytes for production. In development, omitting the key generates one per process and invalidates tokens after a restart. Generate a key with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. The PostgreSQL credentials in Compose are for local use.
+Set `APP_ENV=production` and a shared random `SECRET_KEY` of at least 32 bytes for production, together with a non-empty `REDIS_URL` for shared authentication rate limits. Authentication returns HTTP 503 when Redis is unreachable. In development, omitting the key generates one per process and invalidates tokens after a restart. Generate a key with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. The PostgreSQL credentials in Compose are for local use.
 
 ## Authentication and operations
 
